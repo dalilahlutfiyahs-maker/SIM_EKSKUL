@@ -1,67 +1,93 @@
-@extends('layouts.app')
+@extends('layouts.siswa')
 
-@section('title', 'Riwayat Kehadiran')
+@push('styles')
+<style>
+    .table thead th {
+        background: linear-gradient(to right, #6366f1, #4f46e5);
+        color: white;
+        text-align: center;
+        font-weight: 600;
+    }
+
+    .table td {
+        text-align: center;
+        vertical-align: middle;
+    }
+
+    .badge-hadir {
+        background-color: #bbf7d0;
+        color: #166534;
+    }
+
+    .badge-izin {
+        background-color: #fef08a;
+        color: #92400e;
+    }
+
+    .badge-alpa {
+        background-color: #fecaca;
+        color: #991b1b;
+    }
+</style>
+@endpush
 
 @section('content')
-<div class="max-w-5xl mx-auto bg-white rounded-xl shadow-lg p-6">
-    <h1 class="text-2xl font-extrabold text-gray-800 mb-6">📅 Riwayat Kehadiran</h1>
+    <h4>📅 Riwayat Kehadiran</h4>
+    <p>Pilih ekskul untuk melihat riwayat kehadiran kamu pada kegiatan ekskul tersebut.</p>
 
-    {{-- Filter Section --}}
-    <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-6 gap-4">
-        <input type="text" placeholder="Cari tanggal atau lokasi..." class="w-full md:w-1/3 border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-        
-        <select class="w-full md:w-1/4 border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
-            <option value="">Filter Status</option>
-            <option value="hadir">Hadir</option>
-            <option value="terlambat">Terlambat</option>
-            <option value="alpha">Alpha</option>
-        </select>
-    </div>
+    <form action="{{ route('siswa.kehadiran') }}" method="GET" class="mb-4">
+        <div class="row g-3 align-items-center">
+            <div class="col-auto">
+                <label for="ekskul" class="col-form-label">Pilih Ekskul:</label>
+            </div>
+            <div class="col-auto">
+                <select name="ekskul" id="ekskul" class="form-select" onchange="this.form.submit()">
+                    @foreach($ekskulList as $ekskul)
+                        <option value="{{ $ekskul->id }}" {{ $selectedEkskul == $ekskul->id ? 'selected' : '' }}>
+                            {{ $ekskul->nama_ekskul }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+        </div>
+    </form>
 
-    {{-- Table --}}
-    <div class="overflow-x-auto">
-        <table class="min-w-full divide-y divide-gray-200 text-sm">
-            <thead class="bg-blue-50">
+    @if($selectedEkskul && $riwayatKehadiran->count())
+        <h5 class="mt-4">Ekskul: {{ $namaEkskul }}</h5>
+
+        <table class="table table-bordered table-striped mt-2">
+            <thead>
                 <tr>
-                    <th class="px-6 py-3 text-left font-semibold text-gray-600 uppercase">Tanggal</th>
-                    <th class="px-6 py-3 text-left font-semibold text-gray-600 uppercase">Waktu</th>
-                    <th class="px-6 py-3 text-left font-semibold text-gray-600 uppercase">Lokasi</th>
-                    <th class="px-6 py-3 text-left font-semibold text-gray-600 uppercase">Status</th>
+                    <th>No</th>
+                    <th>Judul Kegiatan</th>
+                    <th>Tanggal</th>
+                    <th>Status Kehadiran</th>
                 </tr>
             </thead>
-            <tbody class="bg-white divide-y divide-gray-100">
-                <tr class="hover:bg-gray-50">
-                    <td class="px-6 py-4">29 April 2025</td>
-                    <td class="px-6 py-4">08:55</td>
-                    <td class="px-6 py-4">Kelas 10 IPA 1</td>
-                    <td class="px-6 py-4">
-                        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-green-700 bg-green-100 font-medium">
-                            <i class="fas fa-check-circle"></i> Hadir
-                        </span>
-                    </td>
-                </tr>
-                <tr class="hover:bg-gray-50">
-                    <td class="px-6 py-4">28 April 2025</td>
-                    <td class="px-6 py-4">09:12</td>
-                    <td class="px-6 py-4">Kelas 10 IPA 1</td>
-                    <td class="px-6 py-4">
-                        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-yellow-700 bg-yellow-100 font-medium">
-                            <i class="fas fa-clock"></i> Terlambat
-                        </span>
-                    </td>
-                </tr>
-                <tr class="hover:bg-gray-50">
-                    <td class="px-6 py-4">27 April 2025</td>
-                    <td class="px-6 py-4">-</td>
-                    <td class="px-6 py-4">-</td>
-                    <td class="px-6 py-4">
-                        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-red-700 bg-red-100 font-medium">
-                            <i class="fas fa-times-circle"></i> Alpha
-                        </span>
-                    </td>
-                </tr>
+            <tbody>
+                @foreach($riwayatKehadiran as $index => $data)
+                    <tr>
+                        <td>{{ $index + 1 }}</td>
+                        <td class="text-start">{{ $data->judul_kegiatan }}</td>
+                        <td>{{ \Carbon\Carbon::parse($data->tanggal_kegiatan)->format('d F Y') }}</td>
+                        <td>
+                            @if($data->status_kehadiran === 'hadir')
+                                <span class="badge badge-hadir">Hadir</span>
+                            @elseif($data->status_kehadiran === 'izin')
+                                <span class="badge badge-izin">Izin</span>
+                            @elseif($data->status_kehadiran === 'alpa')
+                                <span class="badge badge-alpa">Alpa</span>
+                            @else
+                                <span class="text-muted fst-italic">Belum Diisi</span>
+                            @endif
+                        </td>
+                    </tr>
+                @endforeach
             </tbody>
         </table>
-    </div>
-</div>
+    @else
+        <div class="alert alert-info mt-4">
+            Tidak ada riwayat kehadiran untuk ekskul ini.
+        </div>
+    @endif
 @endsection

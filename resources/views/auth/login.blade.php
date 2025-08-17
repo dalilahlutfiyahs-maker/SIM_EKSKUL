@@ -3,63 +3,75 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login Page</title>
+    <title>Login | Manajemen Ekstrakurikuler</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 </head>
-<body class="flex items-center justify-center min-h-screen bg-cover bg-center" style="background-image: url('{{ asset('img/ok.jpg') }}');">
-    <div class="bg-gray-800 bg-opacity-75 p-8 rounded-lg shadow-lg text-center w-80">
-        <h1 class="text-2xl text-white mb-6 font-semibold">LOGIN</h1>
+<body class="flex items-center justify-center min-h-screen bg-gray-100">
 
-        <!-- Menampilkan Pesan Kesalahan -->
-        @if ($errors->any())
-            <div class="mb-4 text-red-500 text-sm bg-red-100 p-3 rounded">
-                <ul>
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
+    <div class="flex w-4/5 max-w-6xl h-[600px] shadow-2xl rounded-2xl overflow-hidden">
+        <!-- Bagian Kiri (Gambar) -->
+        <div class="w-1/2 bg-cover bg-center" style="background-image: url('{{ asset('img/ekskul.jpeg') }}');">
+            <div class="h-full w-full bg-black bg-opacity-40 flex items-center justify-center">
+                <h1 class="text-white text-4xl font-bold px-8 text-center">Manajemen Ekstrakurikuler Sekolah</h1>
             </div>
-        @endif
+        </div>
 
-        <!-- Menampilkan Pesan Sukses -->
-        @if (session('status'))
-            <div class="mb-4 text-green-500 text-sm bg-green-100 p-3 rounded">
-                {{ session('status') }}
-            </div>
-        @endif
+        <!-- Bagian Kanan (Form Login) -->
+        <div class="w-1/2 bg-gray-800 bg-opacity-95 p-12 flex flex-col justify-center">
+            <h1 class="text-3xl text-white mb-6 font-semibold text-center">LOGIN</h1>
 
-        <form method="POST" action="{{ route('login') }}">
-            @csrf
-            <input type="hidden" name="_token" value="{{ csrf_token() }}">
-            
-            <div class="mb-4">
-                <input type="email" name="email" value="{{ old('email') }}" placeholder="Email" 
-                       class="w-full p-2 rounded-full border border-blue-400 bg-transparent text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-400" 
-                       required autofocus>
-            </div>
-            <div class="mb-6 relative">
-                <input type="password" name="password" id="password" placeholder="Password" 
-                       class="w-full p-2 rounded-full border border-blue-400 bg-transparent text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-400" 
-                       required autocomplete="current-password">
-                <span onclick="togglePassword()" class="absolute right-3 top-3 text-gray-400 cursor-pointer">
-                    <i id="eyeIcon" class="fas fa-eye"></i>
-                </span>
-            </div>
-            <button type="submit" class="w-full p-2 rounded-full border border-blue-400 text-white hover:bg-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-400">
-                Login
-            </button>
-        </form>
-
-        <div class="flex justify-between mt-4 text-sm text-white">
-            @if (Route::has('register'))
-                <a href="{{ route('register') }}" class="hover:underline">Register</a>
+            <!-- Menampilkan Pesan Kesalahan -->
+            @if ($errors->any())
+                <div class="mb-4 text-red-500 text-sm bg-red-100 p-3 rounded">
+                    <ul>
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
             @endif
 
-            @if (Route::has('password.request'))
-                <a href="{{ route('password.request') }}" class="hover:underline">Forgot Password?</a>
+            <!-- Menampilkan Pesan Sukses -->
+            @if (session('status'))
+                <div class="mb-4 text-green-500 text-sm bg-green-100 p-3 rounded">
+                    {{ session('status') }}
+                </div>
             @endif
+
+            <form method="POST" action="{{ route('login') }}">
+                @csrf
+                <input type="hidden" name="_token" value="{{ csrf_token() }}">
+
+                <div class="mb-5">
+                    <input type="email" name="email" value="{{ old('email') }}" placeholder="Email" 
+                        class="w-full p-3 rounded-full border border-blue-400 bg-transparent text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-400" 
+                        required autofocus>
+                </div>
+                <div class="mb-8 relative">
+                    <input type="password" name="password" id="password" placeholder="Password" 
+                        class="w-full p-3 rounded-full border border-blue-400 bg-transparent text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-400" 
+                        required autocomplete="current-password">
+                    <span onclick="togglePassword()" class="absolute right-4 top-3 text-gray-400 cursor-pointer">
+                        <i id="eyeIcon" class="fas fa-eye"></i>
+                    </span>
+                </div>
+                <button type="submit" 
+                    class="w-full p-3 rounded-full border border-blue-400 text-white hover:bg-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-400 text-lg">
+                    Login
+                </button>
+            </form>
+
+            <div class="flex justify-between mt-5 text-sm text-white">
+                @if (Route::has('register'))
+                    <a href="{{ route('register') }}" class="hover:underline">Register</a>
+                @endif
+
+                @if (Route::has('password.request'))
+                    <a href="{{ route('password.request') }}" class="hover:underline">Forgot Password?</a>
+                @endif
+            </div>
         </div>
     </div>
 
@@ -76,5 +88,6 @@
             }
         }
     </script>
+
 </body>
 </html>

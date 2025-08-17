@@ -1,65 +1,169 @@
-@extends('layouts.app')
+@extends('layouts.siswa')
 
-@section('title', 'dashboard siswa')
+@push('styles')
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+<style>
+    body {
+        font-family: 'Inter', sans-serif;
+        background-color: #f9fafb;
+    }
+
+    .dashboard-header {
+        background: linear-gradient(90deg, #3b82f6, #60a5fa);
+        color: white;
+        padding: 25px 30px;
+        border-radius: 12px;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+        margin-bottom: 30px;
+    }
+
+    .dashboard-header h2 {
+        font-weight: 600;
+        margin-bottom: 6px;
+    }
+
+    .info-card {
+        border: none;
+        border-radius: 12px;
+        background-color: #ffffff;
+        padding: 25px;
+        box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        transition: 0.3s ease;
+        display: flex;
+        align-items: center;
+    }
+
+    .info-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+    }
+
+    .info-card h5 {
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 6px;
+    }
+
+    .info-card p {
+        font-size: 24px;
+        font-weight: bold;
+        margin: 0;
+    }
+
+    .card-blue {
+        border-left: 6px solid #3b82f6;
+        color: #3b82f6;
+    }
+
+    .card-green {
+        border-left: 6px solid #10b981;
+        color: #10b981;
+    }
+
+    .card-yellow {
+        border-left: 6px solid #f59e0b;
+        color: #f59e0b;
+    }
+
+    .info-icon {
+        font-size: 30px;
+        margin-right: 14px;
+    }
+
+    .section-title {
+        font-weight: 600;
+        color: #1f2937;
+        margin-bottom: 15px;
+    }
+
+    .table-container {
+        background: #ffffff;
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .table thead {
+        background-color: #e0f2fe;
+        color: #1e3a8a;
+    }
+
+    .table th,
+    .table td {
+        vertical-align: middle;
+        text-align: center;
+    }
+</style>
+@endpush
 
 @section('content')
-  <h1 class="text-3xl font-extrabold mb-6">Good morning, Emma 👋</h1>
-
-  <!-- Today's Check-in -->
-  <section class="flex flex-col md:flex-row md:justify-between items-start md:items-center bg-white shadow-sm rounded-xl p-6 mb-12 gap-6">
-    <div>
-      <h2 class="text-lg font-semibold mb-1">Today's Check-in</h2>
-      <p class="text-blue-600 hover:underline cursor-pointer font-medium">Classroom 101</p>
-      <p class="text-sm font-medium">Check-in</p>
-      <p class="text-xs text-gray-500 mt-1 max-w-sm">Check-in available at 9:00 AM. You may check in 15 minutes before or after class starts.</p>
+    <div class="dashboard-header">
+        <h2>👋 Selamat Datang, {{ auth()->user()->name }}</h2>
+        <p>Berikut adalah ringkasan aktivitas ekstrakurikuler kamu di sekolah.</p>
     </div>
-    <img src="https://storage.googleapis.com/a1aa/image/a03f49eb-397c-401b-fdfb-88957b97e56e.jpg" alt="Classroom" class="w-full max-w-xs rounded-lg shadow-md object-cover" />
-  </section>
 
-  <!-- Attendance History -->
-  <section>
-    <!-- Attendance History -->
-    <section>
-        <h2 class="text-lg font-semibold mb-6">Your Attendance History</h2>
-        <ul class="space-y-4">
-          <!-- Repeatable Item -->
-          <li class="flex items-center gap-4 bg-white p-4 rounded-lg shadow-sm hover:shadow-md transition">
-            <div class="bg-blue-100 text-blue-700 w-10 h-10 flex items-center justify-center rounded-md">
-              <i class="fas fa-calendar-alt"></i>
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="info-card card-blue">
+                <i class="bi bi-mortarboard-fill info-icon"></i>
+                <div>
+                    <h5>Ekskul Diikuti</h5>
+                    <p>{{ $totalEkskul }} Ekskul Aktif</p>
+                </div>
             </div>
-            <div>
-              <p class="text-sm font-semibold">Tuesday, Dec 7, 2021</p>
-              <p class="text-xs text-blue-600 hover:underline cursor-pointer">Classroom 101</p>
+        </div>
+        <div class="col-md-4">
+            <div class="info-card card-green">
+                <i class="bi bi-check-circle-fill info-icon"></i>
+                <div>
+                    <h5>Total Kehadiran</h5>
+                    <p>{{ $totalHadir }} Hadir</p>
+                </div>
             </div>
-          </li>
-          <li class="flex items-center gap-4 bg-white p-4 rounded-lg shadow-sm hover:shadow-md transition">
-            <div class="bg-blue-100 text-blue-700 w-10 h-10 flex items-center justify-center rounded-md">
-              <i class="fas fa-calendar-alt"></i>
+        </div>
+        <div class="col-md-4">
+            <div class="info-card card-yellow">
+                <i class="bi bi-calendar-event-fill info-icon"></i>
+                <div>
+                    <h5>Kegiatan Terdekat</h5>
+                    <p>
+                        @if($kegiatanTerdekat)
+                            {{ \Carbon\Carbon::parse($kegiatanTerdekat->tanggal_kegiatan)->format('d M Y') }} - {{ $kegiatanTerdekat->nama_ekskul }}
+                        @else
+                            Tidak ada kegiatan
+                        @endif
+                    </p>
+                </div>
             </div>
-            <div>
-              <p class="text-sm font-semibold">Tuesday, Dec 7, 2021</p>
-              <p class="text-xs text-blue-600 hover:underline cursor-pointer">Classroom 101</p>
-            </div>
-          </li>
-          <li class="flex items-center gap-4 bg-white p-4 rounded-lg shadow-sm hover:shadow-md transition">
-            <div class="bg-blue-100 text-blue-700 w-10 h-10 flex items-center justify-center rounded-md">
-              <i class="fas fa-calendar-alt"></i>
-            </div>
-            <div>
-              <p class="text-sm font-semibold">Tuesday, Dec 7, 2021</p>
-              <p class="text-xs text-blue-600 hover:underline cursor-pointer">Classroom 101</p>
-            </div>
-          </li>
-          <li class="flex items-center gap-4 bg-white p-4 rounded-lg shadow-sm hover:shadow-md transition">
-            <div class="bg-blue-100 text-blue-700 w-10 h-10 flex items-center justify-center rounded-md">
-              <i class="fas fa-calendar-alt"></i>
-            </div>
-            <div>
-              <p class="text-sm font-semibold">Tuesday, Dec 7, 2021</p>
-              <p class="text-xs text-blue-600 hover:underline cursor-pointer">Classroom 101</p>
-            </div>
-          </li>
-          <!-- More items (copy & modify as needed) -->
-        </ul>
-      </section>
+        </div>
+    </div>
+
+    <h4 class="section-title">📋 Daftar Ekskul Kamu</h4>
+    <div class="table-container">
+        <div class="table-responsive">
+            <table class="table table-bordered mb-0">
+                <thead>
+                    <tr>
+                        <th>Nama Ekskul</th>
+                        <th>Guru Pembina</th>
+                        <th>Total Siswa</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($daftarEkskul as $ekskul)
+                        <tr>
+                            <td>{{ $ekskul->nama_ekskul }}</td>
+                            <td>{{ $ekskul->nama_pembina }}</td>
+                            <td>{{ $ekskul->total_siswa }}</td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="3" class="text-muted">Belum mengikuti ekskul apapun.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
 @endsection
